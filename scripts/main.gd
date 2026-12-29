@@ -8,6 +8,7 @@ var city_materials: Array[StandardMaterial3D] = []
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _spawn_city_life()
     var player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0, 1.15, -4)
     add_child(player)
@@ -179,3 +180,87 @@ func _add_drive_button(layer: CanvasLayer, vehicle: CharacterBody3D, caption: St
     else:
         button.button_down.connect(func(): vehicle.set_steering(amount))
         button.button_up.connect(func(): vehicle.set_steering(0.0))
+
+
+func _spawn_city_life() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.randomize()
+    var pedestrian_colors := [
+        Color(0.78, 0.28, 0.16), Color(0.16, 0.34, 0.78),
+        Color(0.82, 0.66, 0.22), Color(0.22, 0.58, 0.38),
+        Color(0.48, 0.28, 0.62)
+    ]
+    for i in range(18):
+        var pedestrian := Node3D.new()
+        pedestrian.name = "Pedestrian_%02d" % i
+        var body := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.28
+        capsule.height = 1.55
+        body.mesh = capsule
+        var mat := _material(pedestrian_colors[i % pedestrian_colors.size()])
+        body.material_override = mat
+        body.position.y = 0.82
+        pedestrian.add_child(body)
+        var head := MeshInstance3D.new()
+        var head_mesh := SphereMesh.new()
+        head_mesh.radius = 0.22
+        head_mesh.height = 0.44
+        head.mesh = head_mesh
+        head.position.y = 1.68
+        head.material_override = _material(Color(0.72, 0.52, 0.38))
+        pedestrian.add_child(head)
+        var start_x := rng.randf_range(-82.0, 82.0)
+        var start_z := rng.randf_range(-82.0, 82.0)
+        pedestrian.position = Vector3(start_x, 0.0, start_z)
+        pedestrian.set_meta("walk_direction", Vector3.RIGHT.rotated(Vector3.UP, rng.randf_range(0.0, TAU)))
+        pedestrian.set_meta("walk_speed", rng.randf_range(0.65, 1.25))
+        pedestrian.set_meta("turn_timer", rng.randf_range(1.0, 4.0))
+        add_child(pedestrian)
+
+    for i in range(10):
+        var traffic_car := Node3D.new()
+        traffic_car.name = "TrafficCar_%02d" % i
+        var car_body := MeshInstance3D.new()
+        var car_mesh := BoxMesh.new()
+        car_mesh.size = Vector3(1.65, 0.65, 3.1)
+        car_body.mesh = car_mesh
+        car_body.position.y = 0.55
+        car_body.material_override = _material(pedestrian_colors[(i + 2) % pedestrian_colors.size()], 0.45)
+        traffic_car.add_child(car_body)
+        var roof := MeshInstance3D.new()
+        var roof_mesh := BoxMesh.new()
+        roof_mesh.size = Vector3(1.35, 0.55, 1.5)
+        roof.mesh = roof_mesh
+        roof.position = Vector3(0, 1.08, 0.0)
+        roof.material_override = _material(Color(0.12, 0.19, 0.23), 0.3)
+        traffic_car.add_child(roof)
+        var lane := -40.0 if i % 2 == 0 else -20.0
+        traffic_car.position = Vector3(rng.randf_range(-90.0, 90.0), 0.0, lane)
+        traffic_car.set_meta("traffic_speed", 5.0 + float(i % 4) * 1.2)
+        traffic_car.set_meta("traffic_direction", 1.0 if i % 2 == 0 else -1.0)
+        add_child(traffic_car)
+
+func _process(delta: float) -> void:
+    for pedestrian in get_tree().get_nodes_in_group("pedestrians"):
+        pass
+    for child in get_children():
+        if child.name.begins_with("Pedestrian_"):
+            var direction: Vector3 = child.get_meta("walk_direction")
+            var timer: float = float(child.get_meta("turn_timer")) - delta
+            if timer <= 0.0:
+                direction = Vector3.RIGHT.rotated(Vector3.UP, randf_range(0.0, TAU))
+                timer = randf_range(1.5, 4.0)
+                child.set_meta("walk_direction", direction)
+            child.set_meta("turn_timer", timer)
+            child.position += direction * float(child.get_meta("walk_speed")) * delta
+            child.position.x = wrapf(child.position.x, -88.0, 88.0)
+            child.position.z = wrapf(child.position.z, -88.0, 88.0)
+            child.rotation.y = atan2(-direction.x, -direction.z)
+        elif child.name.begins_with("TrafficCar_"):
+            var direction_sign: float = float(child.get_meta("traffic_direction"))
+            child.position.x += direction_sign * float(child.get_meta("traffic_speed")) * delta
+            if child.position.x > 96.0:
+                child.position.x = -96.0
+            elif child.position.x < -96.0:
+                child.position.x = 96.0

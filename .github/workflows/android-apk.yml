@@ -11,6 +11,10 @@ on:
       - "export_presets.cfg"
       - ".github/workflows/android-apk.yml"
 
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT_VERSION: "4.3"
 
