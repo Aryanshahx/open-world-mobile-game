@@ -1,35 +1,25 @@
-# Open World Mobile — Unity 3D Prototype
+# Open World Mobile — Godot 4
 
-An original third-person open-world mobile game foundation. It is inspired by the broad open-world genre, not a recreation of GTA 6 or its protected characters, maps, branding, or assets.
+An original third-person 3D open-world mobile prototype. This is an original project inspired by the open-world genre, not a copy of GTA characters, maps, branding or assets.
 
-## Prototype 01
-- Procedurally generated city blocks, roads, sidewalks, buildings, park trees and street lights.
-- Third-person player movement with walk/run and a follow camera.
-- Android touch movement: drag on the left half of the screen.
-- Android camera look: drag on the right half of the screen.
-- Keyboard/mouse controls for Editor testing.
-- Unity Editor build script and GitHub Actions Android APK workflow.
+## Current prototype
+- Procedurally generated city blocks, roads, pavements, buildings and a small park.
+- Third-person capsule character with collision and gravity.
+- Keyboard movement and run support.
+- Touch controls: drag the left half of the screen to move; drag the right half to rotate the camera.
+- Android export preset and GitHub Actions APK workflow.
 
-## Requirements
-- Unity 6.0 (the project currently targets 6000.0.32f1).
-- Install Android Build Support, Android SDK & NDK Tools, and OpenJDK using Unity Hub.
+## Android APK
+1. Open the repository's **Actions** tab.
+2. Select **Build Godot Android APK**.
+3. Tap **Run workflow**, or wait for it to run after a project-code push.
+4. Open the successful run and download the **OpenWorldMobile-Android-APK** artifact.
 
-## Run locally
-1. Clone/download this repository.
-2. Open it in Unity Hub with Unity 6.0.
-3. Wait for the project to import.
-4. Press Play. The world is generated when the empty scene starts.
-5. Desktop: WASD/arrow keys to move, Shift to run, hold right mouse button and move to rotate the camera.
-6. Android: drag the left side to move and the right side to rotate the camera.
+## Local development
+Open this folder in Godot 4.3 or later. For Android export, install matching Godot export templates and configure Android SDK/JDK in Editor Settings.
 
-## Build an APK
-Use File → Build Settings → Android → Switch Platform, then build. The Editor build method is AndroidBuild.Build; it creates Build/Prototype.apk.
+## Controls
+- Desktop: WASD or arrow keys to move; Shift to run; hold right mouse button and move to rotate camera.
+- Android: drag left half to move; drag right half to look around.
 
-## GitHub Actions
-The workflow .github/workflows/android-apk.yml builds an APK on pushes to main or when manually dispatched. It requires a valid Unity license configured as the repository Actions secret UNITY_LICENSE. A successful workflow run is required before an APK artifact exists. Uploading source code alone does not create an APK.
-
-## Next development milestones
-1. Add vehicle driving and traffic.
-2. Add mission markers, objectives and a basic wanted/alert system.
-3. Add character animations, sound and better art assets.
-4. Optimize the city and touch interface for mid-range Android phones.
+The first build uses placeholder 3D geometry. Next milestones: virtual joystick/run button, vehicle driving, traffic, missions, NPCs, character models, sound and mobile performance optimization.
