@@ -83,6 +83,23 @@ jobs:
           echo "Godot Android SDK: $ANDROID_SDK_ROOT"
           echo "Godot Java SDK: $JAVA_HOME"
 
+      - name: Generate Android debug keystore
+        shell: bash
+        run: |
+          set -euxo pipefail
+          DEBUG_KEYSTORE="$RUNNER_TEMP/open-world-debug.keystore"
+          keytool -genkeypair -noprompt \
+            -keystore "$DEBUG_KEYSTORE" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$DEBUG_KEYSTORE" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          test -s "$DEBUG_KEYSTORE"
+
       - name: Prepare output folder
         run: mkdir -p build
 
