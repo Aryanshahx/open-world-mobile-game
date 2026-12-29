@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
+const VEHICLE_SCENE := preload("res://scenes/vehicle.tscn")
 
 var city_materials: Array[StandardMaterial3D] = []
 
@@ -10,7 +11,10 @@ func _ready() -> void:
     var player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0, 1.15, -4)
     add_child(player)
-    _create_hud()
+    var vehicle = VEHICLE_SCENE.instantiate()
+    vehicle.position = Vector3(5, 0.15, -4)
+    add_child(vehicle)
+    _create_hud(player, vehicle)
 
 func _material(color: Color, roughness := 0.9) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -117,7 +121,7 @@ func _build_city() -> void:
         crown.position = Vector3(x, 2.6, 13)
         add_child(crown)
 
-func _create_hud() -> void:
+func _create_hud(player: CharacterBody3D, vehicle: CharacterBody3D) -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
     var label := Label.new()
@@ -129,3 +133,49 @@ func _create_hud() -> void:
     label.add_theme_constant_override("shadow_offset_x", 2)
     label.add_theme_constant_override("shadow_offset_y", 2)
     layer.add_child(label)
+
+    var enter_button := Button.new()
+    enter_button.text = "ENTER VEHICLE"
+    enter_button.position = Vector2(18, 92)
+    enter_button.custom_minimum_size = Vector2(190, 58)
+    enter_button.add_theme_font_size_override("font_size", 20)
+    layer.add_child(enter_button)
+    enter_button.pressed.connect(func():
+        if player.global_position.distance_to(vehicle.global_position) < 4.0:
+            var entering := not vehicle.is_driving
+            vehicle.set_driving(entering)
+            player.set_in_vehicle(entering)
+            enter_button.text = "EXIT VEHICLE" if entering else "ENTER VEHICLE"
+    )
+
+    var drive_hint := Label.new()
+    drive_hint.text = "While driving: W/S accelerate & brake • A/D steer"
+    drive_hint.position = Vector2(18, 158)
+    drive_hint.add_theme_font_size_override("font_size", 16)
+    layer.add_child(drive_hint)
+
+    _add_drive_button(layer, vehicle, "▲", Vector2(-190, -190), "throttle", 1.0)
+    _add_drive_button(layer, vehicle, "▼", Vector2(-190, -105), "throttle", -1.0)
+    _add_drive_button(layer, vehicle, "◀", Vector2(-280, -105), "steering", 1.0)
+    _add_drive_button(layer, vehicle, "▶", Vector2(-100, -105), "steering", -1.0)
+
+func _add_drive_button(layer: CanvasLayer, vehicle: CharacterBody3D, caption: String, offset: Vector2, control: String, amount: float) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(76, 76)
+    button.anchor_left = 1.0
+    button.anchor_top = 1.0
+    button.anchor_right = 1.0
+    button.anchor_bottom = 1.0
+    button.offset_left = offset.x
+    button.offset_top = offset.y
+    button.offset_right = offset.x + 76
+    button.offset_bottom = offset.y + 76
+    button.add_theme_font_size_override("font_size", 28)
+    layer.add_child(button)
+    if control == "throttle":
+        button.button_down.connect(func(): vehicle.set_throttle(amount))
+        button.button_up.connect(func(): vehicle.set_throttle(0.0))
+    else:
+        button.button_down.connect(func(): vehicle.set_steering(amount))
+        button.button_up.connect(func(): vehicle.set_steering(0.0))
