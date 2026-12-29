@@ -14,6 +14,7 @@ var look_touch_id := -1
 var move_touch_origin := Vector2.ZERO
 var move_touch_vector := Vector2.ZERO
 var is_running := false
+var in_vehicle := false
 
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -82,7 +83,16 @@ func _unhandled_input(event: InputEvent) -> void:
             camera_pitch = clamp(camera_pitch - event.relative.y * touch_look_sensitivity, -0.75, 0.35)
             _update_camera_rotation()
 
+func set_in_vehicle(value: bool) -> void:
+    in_vehicle = value
+    visible = not value
+    set_physics_process(not value)
+    if camera:
+        camera.current = not value
+
 func _physics_process(delta: float) -> void:
+    if in_vehicle:
+        return
     var input_vector := Vector2(
         float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
         float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
