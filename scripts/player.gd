@@ -47,10 +47,11 @@ func _make_camera() -> void:
     camera_pivot.position = Vector3(0, 1.35, 0)
     add_child(camera_pivot)
     camera = Camera3D.new()
-    camera.position = Vector3(0, 2.2, 6.2)
-    camera.current = true
+    camera.position = Vector3(0, 2.8, 7.0)
     camera.fov = 68
     camera_pivot.add_child(camera)
+    camera.rotation.x = -0.38
+    camera.make_current()
     _update_camera_rotation()
 
 func _make_mobile_hint() -> void:

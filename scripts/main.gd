@@ -6,6 +6,13 @@ const VEHICLE_SCENE := preload("res://scenes/vehicle.tscn")
 var city_materials: Array[StandardMaterial3D] = []
 
 func _ready() -> void:
+    # Keep a valid overview camera active while the world is being created.
+    var startup_camera := Camera3D.new()
+    startup_camera.name = "StartupCamera"
+    startup_camera.position = Vector3(0, 14, 24)
+    add_child(startup_camera)
+    startup_camera.look_at(Vector3.ZERO, Vector3.UP)
+    startup_camera.make_current()
     _setup_environment()
     _build_city()
     _spawn_city_life()
@@ -242,8 +249,6 @@ func _spawn_city_life() -> void:
         add_child(traffic_car)
 
 func _process(delta: float) -> void:
-    for pedestrian in get_tree().get_nodes_in_group("pedestrians"):
-        pass
     for child in get_children():
         if child.name.begins_with("Pedestrian_"):
             var direction: Vector3 = child.get_meta("walk_direction")
