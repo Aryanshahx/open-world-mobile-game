@@ -84,8 +84,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
     var input_vector := Vector2(
-        Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
-        Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+        float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+        float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)) - float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))
     )
     if move_touch_vector.length() > 0.04:
         input_vector = move_touch_vector
@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 
     var basis := Basis(Vector3.UP, camera_yaw)
     var direction := (basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-    var speed := run_speed if Input.is_action_pressed("run") or is_running else walk_speed
+    var speed := run_speed if Input.is_key_pressed(KEY_SHIFT) or is_running else walk_speed
     var target_velocity := direction * speed
     velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
     velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
