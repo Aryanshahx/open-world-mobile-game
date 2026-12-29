@@ -30,12 +30,11 @@ jobs:
         run: |
           set -euxo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends openjdk-17-jdk-headless
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless curl unzip
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
           "$JAVA_HOME/bin/java" -version
-          echo "Detected JAVA_HOME=$JAVA_HOME"
 
       - name: Configure Android SDK packages
         shell: bash
@@ -52,39 +51,57 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
 
-      - name: Set up Godot export templates and config
+      - name: Install matching Godot 4.3 export templates
+        shell: bash
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/godot
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot/. ~/.config/godot/
-          fi
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
-          fi
+          set -euxo pipefail
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          curl -fL --retry 3             https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz             -o /tmp/godot-export-templates.tpz
+          mkdir -p /tmp/godot-export-templates
+          unzip -q /tmp/godot-export-templates.tpz -d /tmp/godot-export-templates
+          test -d /tmp/godot-export-templates/templates
+          cp -a /tmp/godot-export-templates/templates/. "$TEMPLATE_DIR/"
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
+          echo "Installed Godot export templates:"
+          ls -lah "$TEMPLATE_DIR"
 
       - name: Configure Java and Android SDK paths for Godot
         shell: bash
         run: |
           set -euxo pipefail
-          test -n "$JAVA_HOME"
           test -x "$JAVA_HOME/bin/java"
           test -d "$ANDROID_SDK_ROOT"
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
+          echo "Godot Android SDK: $ANDROID_SDK_ROOT"
+          echo "Godot Java SDK: $JAVA_HOME"
 
       - name: Prepare output folder
         run: mkdir -p build
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
+
+      - name: Diagnose Android export configuration
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "Godot version:"
+          godot --version
+          echo "Export preset:"
+          cat export_presets.cfg
+          echo "Android SDK packages:"
+          find "$ANDROID_SDK_ROOT/platforms" -maxdepth 2 -name android.jar -print
+          find "$ANDROID_SDK_ROOT/build-tools" -maxdepth 2 -name aapt -o -name aapt2
+          echo "Android export templates:"
+          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable"
 
       - name: Export Android debug APK
         run: godot --headless --verbose --path . --export-debug "Android" build/OpenWorldMobile.apk
