@@ -1,37 +1,35 @@
-# Open World Mobile Game
+# Open World Mobile — Unity 3D Prototype
 
-An original Unity 3D open-world action prototype for Android. This is an early playable test project, not a recreation of GTA 6 or any copyrighted game assets.
+An original third-person open-world mobile game foundation. It is inspired by the broad open-world genre, not a recreation of GTA 6 or its protected characters, maps, branding, or assets.
 
-## Prototype 0.1
-- Runtime-generated player, roads, buildings and simple city blocks.
-- Third-person camera.
-- Walk/run movement.
-- Android touch controls: drag the left side to move and drag the right side to rotate the camera.
-- Keyboard and mouse controls in the Unity Editor.
-- GitHub Actions workflow to build an Android APK.
+## Prototype 01
+- Procedurally generated city blocks, roads, sidewalks, buildings, park trees and street lights.
+- Third-person player movement with walk/run and a follow camera.
+- Android touch movement: drag on the left half of the screen.
+- Android camera look: drag on the right half of the screen.
+- Keyboard/mouse controls for Editor testing.
+- Unity Editor build script and GitHub Actions Android APK workflow.
 
-## Open in Unity
-1. Install Unity Hub and a Unity 6 editor with **Android Build Support**, Android SDK & NDK Tools, and OpenJDK.
-2. Clone this repository.
-3. Open the cloned folder in Unity Hub.
-4. Open the empty project and press Play. The prototype world is generated automatically.
+## Requirements
+- Unity 6.0 (the project currently targets 6000.0.32f1).
+- Install Android Build Support, Android SDK & NDK Tools, and OpenJDK using Unity Hub.
 
-## Controls
-- PC: WASD or arrow keys to move; Shift to run; hold right mouse button and move mouse to rotate camera.
-- Android: drag on the left half of the screen to move; drag on the right half to rotate the camera. A two-finger-free touch layout is recommended.
+## Run locally
+1. Clone/download this repository.
+2. Open it in Unity Hub with Unity 6.0.
+3. Wait for the project to import.
+4. Press Play. The world is generated when the empty scene starts.
+5. Desktop: WASD/arrow keys to move, Shift to run, hold right mouse button and move to rotate the camera.
+6. Android: drag the left side to move and the right side to rotate the camera.
 
-## Build an APK locally
-In Unity, select **File > Build Settings > Android**, switch platform, then build. The CI workflow can also build an APK when configured with a valid Unity license.
+## Build an APK
+Use File → Build Settings → Android → Switch Platform, then build. The Editor build method is AndroidBuild.Build; it creates Build/Prototype.apk.
 
-## GitHub Actions APK build
-The workflow at `.github/workflows/android-apk.yml` runs on pushes to `main` and manual dispatch. Configure the repository Actions secrets required by GameCI:
-- `UNITY_LICENSE`: Unity license file contents (recommended for Personal activation).
-- For other license types, follow the GameCI Unity Builder licensing documentation.
+## GitHub Actions
+The workflow .github/workflows/android-apk.yml builds an APK on pushes to main or when manually dispatched. It requires a valid Unity license configured as the repository Actions secret UNITY_LICENSE. A successful workflow run is required before an APK artifact exists. Uploading source code alone does not create an APK.
 
-The generated APK is uploaded as the `android-prototype-apk` workflow artifact. A successful workflow run is required before an APK exists.
-
-## Project structure
-- `Assets/Scripts/RuntimeBootstrap.cs`: creates the test city and player at runtime.
-- `Assets/Scripts/ThirdPersonController.cs`: movement and touch input.
-- `Assets/Scripts/FollowCamera.cs`: third-person camera.
-- `Assets/Editor/AndroidBuild.cs`: creates a build scene and builds the APK in CI.
+## Next development milestones
+1. Add vehicle driving and traffic.
+2. Add mission markers, objectives and a basic wanted/alert system.
+3. Add character animations, sound and better art assets.
+4. Optimize the city and touch interface for mid-range Android phones.
